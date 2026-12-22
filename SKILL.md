@@ -68,7 +68,7 @@ node $SKILL/scripts/render.mjs story.html --check
 node $SKILL/scripts/render.mjs story.html --stills 2,8.5,14
 ```
 
-`--check` prints every word in the video and finds text that is cut off or too quick to read. It can't see overlaps, so take at least one still per scene and look at each one. Then go through the printed words against the rules below.
+`--check` prints every word in the video and finds text that is cut off and captions that are too quick to read. It can't see overlaps or time speech bubbles, so take at least one still per scene and look at each one. Then go through the printed words against the rules below.
 
 Show the user the stills and fix what they ask for.
 

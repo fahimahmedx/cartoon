@@ -40,16 +40,18 @@ try {
   });
   if (!info) throw new Error(`The story did not start: ${errors.join("; ") || "Toon.play() was never called"}`);
 
-  if (options.stills) await stills(page, options.stills.split(",").map(Number), options.out ?? "stills");
+  if (options.stills) await stills(page, info, options.stills.split(","), options.out ?? "stills");
   else if (options.check) process.exitCode = await check(page, info);
   else await video(page, info, options.out);
 } finally {
   await browser.close();
 }
 
-async function stills(page, times, folder) {
+async function stills(page, { duration }, times, folder) {
+  const invalid = times.filter((t) => !t.trim() || !(Number(t) >= 0 && Number(t) < duration));
+  if (invalid.length) throw new Error(`Not a time between 0 and ${duration} seconds: "${invalid.join('", "')}"`);
   await mkdir(folder, { recursive: true });
-  for (const t of times) {
+  for (const t of times.map(Number)) {
     await page.evaluate((t) => window.cartoon.render(t), t);
     const path = join(folder, `${t}.png`);
     await page.screenshot({ path });
@@ -57,7 +59,7 @@ async function stills(page, times, folder) {
   }
 }
 
-/** Lists every word on screen, and finds text that is cut off or too quick to read. */
+/** Lists every word on screen, and finds text that is cut off and captions that are too quick to read. */
 async function check(page, { duration, captions }) {
   const { texts, cutOff } = await page.evaluate((duration) => {
     const texts = new Map(), cutOff = new Map();
@@ -101,14 +103,14 @@ async function video(page, { duration, score }, out) {
     encoder.stdin.on("error", () => {}); // ffmpeg's own exit is reported below
 
     const frames = Math.round(duration * FPS);
-    for (let i = 0; i < frames && encoder.exitCode === null; i++) {
+    for (let i = 0; i < frames && encoder.exitCode === null && encoder.signalCode === null; i++) {
       await page.evaluate((t) => window.cartoon.render(t), i / FPS);
       const png = await page.screenshot();
-      if (!encoder.stdin.write(png)) await Promise.race([once(encoder.stdin, "drain"), finished]);
+      if (!encoder.stdin.write(png)) await Promise.race([once(encoder.stdin, "drain").catch(() => {}), finished]);
     }
     encoder.stdin.end();
-    const [code] = await finished;
-    if (code !== 0) throw new Error(`ffmpeg failed with exit code ${code}`);
+    const [code, signal] = await finished;
+    if (code !== 0) throw new Error(`ffmpeg failed (${signal ?? `exit code ${code}`})`);
     console.log(`${out} (${duration}s)`);
   } finally {
     await rm(folder, { recursive: true, force: true });

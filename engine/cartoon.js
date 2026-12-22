@@ -81,7 +81,11 @@
     c.font = `${size}px ${FONT}`;
     return c.measureText(s).width;
   };
-  /** One line of text. `maxWidth` shrinks it to fit. */
+  /**
+   * One line of text, centred on y.
+   *   color   align: left, center, right   maxWidth: shrinks the text to fit
+   *   outline: thickness   outlineColor
+   */
   function text(s, x, y, size, o = {}) {
     const natural = textWidth(s, size);
     if (o.maxWidth && natural > o.maxWidth) size *= o.maxWidth / natural;
@@ -97,7 +101,7 @@
     c.fillStyle = o.color || INK;
     c.fillText(s, x, y);
 
-    const left = c.textAlign === "left" ? x : x - width / 2;
+    const left = { left: x, center: x - width / 2, right: x - width }[c.textAlign];
     const m = c.getTransform();
     const corners = [[left, y - size / 2], [left + width, y - size / 2],
       [left, y + size / 2], [left + width, y + size / 2]]
@@ -108,7 +112,11 @@
       top: min(...corners.map((p) => p.y)), bottom: max(...corners.map((p) => p.y)),
     });
   }
-  /** Speech bubble centred on (x, y). `show` runs 0 to 1 as it pops in. */
+  /**
+   * Speech bubble centred on (x, y). Use \n for more lines.
+   *   show: 0 to 1 as it pops in   size: of the text   color: of the bubble
+   *   tail: how far sideways the tail points   think: true for a thought bubble
+   */
   function bubble(s, x, y, o = {}) {
     const lines = s.split("\n"), size = o.size || 44, fill = o.color || WHITE;
     const w = max(...lines.map((l) => textWidth(l, size))) + 56;
@@ -130,6 +138,7 @@
         text(l, 0, (i - (lines.length - 1) / 2) * size * 1.2 + 2, size));
     });
   }
+  /** A sign `w` wide, centred on (x, y). Options: color, textColor, size. */
   function sign(s, x, y, w, o = {}) {
     box(x - w / 2, y - 50, w, 100, 16, o.color || COLORS.blue, 8);
     text(s, x, y + 3, o.size || 60, { color: o.textColor || WHITE, maxWidth: w - 40 });
@@ -192,9 +201,12 @@
 
   /**
    * A square character. (x, y) is between the feet and `s` is the body size.
+   *   color: of the body
    *   mood: happy, yay, wow, sad, angry, cool, sleep
    *   arms: down, up, wave, point, none        hat: santa, chef, top, hard
    *   hop: height off the ground   walk: pass the time while moving
+   *   look: -1 left to 1 right   sweat: true for flying drops
+   *   rotate: in radians   squash: overrides the idle wobble, 0.2 is very squashed
    *   seed: gives each character its own blink and wobble
    */
   function guy(x, y, s, o = {}) {
@@ -256,7 +268,7 @@
     c.restore();
   }
 
-  /** A packed grid of tiny characters, for showing big numbers. */
+  /** A packed grid of tiny characters, for showing big numbers. `jump` is hop height, 0 to 1. */
   function crowd(x, y, cols, rows, size, o = {}) {
     const palette = Object.values(COLORS);
     for (let r = 0; r < rows; r++) {
@@ -274,7 +286,7 @@
 
   // --- Sets and props -----------------------------------------------------
 
-  /** Background and floor. The floor starts at y = 800; feet look best at 880 to 920. */
+  /** Background and floor. Options: top and bottom sky colors, floor, stars. The floor starts at y = 800; feet look best at 880 to 920. */
   function stage(o = {}) {
     const g = c.createLinearGradient(0, 0, 0, GROUND);
     g.addColorStop(0, o.top || "#000088");
