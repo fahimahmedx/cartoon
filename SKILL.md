@@ -21,7 +21,10 @@ Before starting, check that everything works by making the example video:
 node $SKILL/scripts/render.mjs $SKILL/examples/pancakes.html --out /tmp/example.mp4
 ```
 
-If Chrome won't start, which can happen in a sandbox, set `CHROME_PATH` to a Playwright headless shell if there is one, or ask the user to allow Chrome.
+Some agent sandboxes stop Chrome from starting. Claude Code's sandbox can do this on a Mac. If it happens, set `CHROME_PATH` to a Playwright headless shell if there is one. If that fails too, don't try to get around the sandbox. Ask the user to either:
+
+- approve running `render.mjs` outside the sandbox, or
+- run the commands from steps 5 and 6 in their own terminal. Have them save the stills and the `--check` output in the working folder, so you can look at them and make fixes.
 
 ## Steps
 
@@ -76,7 +79,7 @@ node $SKILL/scripts/render.mjs story.html --check
 node $SKILL/scripts/render.mjs story.html --stills 2,8.5,14
 ```
 
-`--check` prints every word in the video and finds text that is cut off and captions that are too quick to read. It can't see overlaps or time speech bubbles, so take at least one still per scene and look at each one. Text that leaves the screen on purpose, such as a label on a character walking away, is also reported as cut off. You can ignore those. Then go through the printed words against the rules below.
+`--check` prints every word in the video and finds text that is cut off and captions that are too quick to read. It can't see overlaps or time speech bubbles, so take at least one still per scene and look at each one. Pick moments in the middle of a scene, because the picture goes dark at each scene change. Text that leaves the screen on purpose, such as a label on a character walking away, is also reported as cut off. You can ignore those. Then go through the printed words against the rules below.
 
 Show the user the stills and fix what they ask for.
 
