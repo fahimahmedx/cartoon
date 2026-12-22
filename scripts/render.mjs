@@ -67,8 +67,8 @@ async function check(page, { duration, captions }) {
       window.cartoon.render(t);
       for (const w of window.cartoon.written()) {
         if (!texts.has(w.text)) texts.set(w.text, t);
-        const outside = w.left < 0 || w.right > 1920 || w.top < 0 || w.bottom > 1080;
-        if (outside && !cutOff.has(w.text)) cutOff.set(w.text, t);
+        const edge = w.left < 0 ? "left" : w.right > 1920 ? "right" : w.top < 0 ? "top" : w.bottom > 1080 ? "bottom" : null;
+        if (edge && !cutOff.has(w.text)) cutOff.set(w.text, { t, edge });
       }
     }
     return { texts: [...texts], cutOff: [...cutOff] };
@@ -76,7 +76,7 @@ async function check(page, { duration, captions }) {
 
   console.log("All text in the video, by first appearance:");
   for (const [text, t] of texts) console.log(`  ${t.toFixed(1).padStart(5)}s  ${text}`);
-  const problems = cutOff.map(([text, t]) => `cut off at ${t.toFixed(1)}s: ${text}`);
+  const problems = cutOff.map(([text, { t, edge }]) => `cut off at the ${edge} at ${t.toFixed(1)}s: ${text}`);
   for (const { text, from, to } of captions) {
     const needed = text.split(/\s+/).length * SECONDS_PER_WORD;
     if (to - from < needed) {

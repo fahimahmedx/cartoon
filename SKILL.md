@@ -15,6 +15,14 @@ Run `npm ci` in this skill's folder once. You also need Google Chrome and ffmpeg
 
 In the commands below, `$SKILL` is the folder containing this file.
 
+Before starting, check that everything works by making the example video:
+
+```bash
+node $SKILL/scripts/render.mjs $SKILL/examples/pancakes.html --out /tmp/example.mp4
+```
+
+If Chrome won't start, which can happen in a sandbox, set `CHROME_PATH` to a Playwright headless shell if there is one, or ask the user to allow Chrome.
+
 ## Steps
 
 ### 1. Read the pull request
@@ -26,7 +34,7 @@ Write down, in plain words:
 - the problem, and who feels it
 - the fix, as three ideas at most
 - the best number, and exactly what was measured
-- whether it is live, in testing or only proposed
+- whether it is proposed, merged, in testing, released or live, using only what you can confirm
 - whose earlier work it builds on
 
 Check whether the repository is public with `gh repo view <owner/repo> --json visibility`. If it isn't, tell the user the video will reveal what the PR does, and get a clear yes before going on.
@@ -39,7 +47,7 @@ Give the user three, one or two lines each, and recommend one. Let them pick.
 
 ### 3. Agree on a storyboard
 
-Write a table of 5 to 9 scenes: length, what happens, and the caption. A shape that works:
+Write a table of 5 to 9 scenes: length, what happens, and the caption. Most scenes need 5 to 8 seconds, and the total should be 30 to 60. A shape that works:
 
 1. Title, with a joke
 2. How things normally work
@@ -68,7 +76,7 @@ node $SKILL/scripts/render.mjs story.html --check
 node $SKILL/scripts/render.mjs story.html --stills 2,8.5,14
 ```
 
-`--check` prints every word in the video and finds text that is cut off and captions that are too quick to read. It can't see overlaps or time speech bubbles, so take at least one still per scene and look at each one. Then go through the printed words against the rules below.
+`--check` prints every word in the video and finds text that is cut off and captions that are too quick to read. It can't see overlaps or time speech bubbles, so take at least one still per scene and look at each one. Text that leaves the screen on purpose, such as a label on a character walking away, is also reported as cut off. You can ignore those. Then go through the printed words against the rules below.
 
 Show the user the stills and fix what they ask for.
 
@@ -97,7 +105,7 @@ Don't publish anything. Give the user the video and the text, and let them post.
 
 - **Private information stays out.** Use only what is in the PR and what the user tells you to include. Leave out customers, revenue, deadlines, incidents, internal names and links, and anything from chats, tickets or meetings. If you aren't sure, ask.
 - **Numbers are real.** Each one comes from the PR, with what was measured shown next to it. Never compare results from different tests.
-- **Say so if it isn't live.** "In testing. Not live yet!" makes a fine closing line.
+- **Say so if it isn't live.** "In testing. Not live yet!" makes a fine closing line. Merged doesn't mean released: if you can't confirm a release, say "Merged!".
 - **Name people carefully.** The author's name comes first and largest. Credit earlier work below it, worded so it doesn't look like others did this work. Ask the user to check with anyone else who is named.
 - **Be kind.** Joke about the problem, never about a person, team, customer or competitor.
 - **Use nothing you don't have the rights to.** The kit makes its own music and art. Don't add songs, logos or known characters unless the user has the rights.
