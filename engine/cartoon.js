@@ -27,7 +27,7 @@
   const lerp = (a, b, k) => a + (b - a) * k;
   /** Fast start, soft landing. */
   const ease = (x) => 1 - (1 - clamp(x)) ** 3;
-  /** Springs from 0 to about 1.25, then settles at 1. Leave room for that around wide text. */
+  /** Springs from 0 to almost 1.3, then settles at 1. Leave room for that around wide text. */
   const pop = (x) => {
     const k = clamp(x);
     return k === 0 || k === 1 ? k : 1 - 2 ** (-9 * k) * cos(k * 14);
